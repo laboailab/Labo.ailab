@@ -1,0 +1,966 @@
+# Product Requirements Document
+## Virtual Research Platform with AI-Assisted Digital Science Labs
+**Built on Replit**
+
+**Version:** 1.0  
+**Date:** December 21, 2025  
+**Team Size:** 3 people  
+**Platform:** Replit (Browser-based development and deployment)  
+**Target Launch:** Immediate MVP development with Replit Agent
+
+---
+
+## Executive Summary
+
+A web-based research platform that democratizes access to scientific experimentation through customizable virtual labs in biology and chemistry, combined with AI-powered research assistance. Built entirely on Replit to leverage AI-assisted development, instant deployment, and zero-configuration infrastructure.
+
+The platform addresses critical barriers in research: limited lab access, geographical constraints, slow iteration cycles, and inadequate resources for students and early-career researchers.
+
+---
+
+## Problem Statement
+
+### Current Pain Points
+1. **Access Inequality:** Labs are reserved for senior scientists, leaving students and junior researchers unable to test ideas
+2. **Geographic Limitations:** Many regions lack funding to establish proper laboratory facilities
+3. **Slow Iteration:** Simple experimental changes require tedious booking, approvals, waiting periods, and travel
+4. **Resource Constraints:** High costs of equipment, materials, and maintenance limit experimentation opportunities
+5. **Knowledge Gaps:** Researchers struggle with experimental design, troubleshooting, and staying current with literature
+
+### Impact
+- Delayed research progress and innovation
+- Wasted talent due to lack of opportunities
+- Increased research costs and inefficiencies
+- Limited collaboration across institutions and regions
+
+---
+
+## Vision & Goals
+
+### Long-term Vision
+A comprehensive research ecosystem where scientists, students, and researchers worldwide can conduct unlimited virtual experiments with real-world accuracy, collaborate seamlessly, access AI-powered research assistance, share and review work, and iterate rapidly without physical or financial constraints.
+
+### Success Metrics
+**MVP (3-6 months):**
+- 100+ registered users across academic, industry, and student segments
+- 500+ virtual experiments conducted
+- 80%+ user satisfaction with simulation accuracy
+- 75%+ users report AI assistance as helpful or very helpful
+- Average 3+ experiments per active user per month
+
+**Year 1:**
+- 5,000+ active users
+- 10,000+ experiments conducted
+- 50+ equipment types available in library
+- 1,000+ protocols shared on platform
+- 500+ peer reviews completed
+- AI chatbot 90%+ accuracy on domain-specific queries
+
+---
+
+## Target Users
+
+### Primary Segments
+
+**1. Academic Researchers (30%)**
+- Graduate students and postdocs
+- Junior faculty with limited lab access
+- Researchers in underfunded institutions
+- Needs: Hypothesis testing, protocol development, preliminary data
+
+**2. Industry R&D Teams (25%)**
+- Pharmaceutical and biotech companies
+- Chemical manufacturers
+- Small startups without full lab facilities
+- Needs: Rapid prototyping, proof-of-concept, training
+
+**3. Students (35%)**
+- Undergraduate and graduate students
+- Online learners and self-taught scientists
+- Needs: Learning, practice, portfolio building
+
+**4. Citizen Scientists (10%)**
+- Independent researchers and science enthusiasts
+- Needs: Exploration, validation of ideas, community
+
+---
+
+## Why Replit?
+
+### Platform Advantages for Our Use Case
+
+**Zero Setup Infrastructure:**
+- No local installation required for 3-person team
+- Browser-based development with instant environment configuration
+- Perfect for rapid MVP development with small team
+
+**AI-Powered Development:**
+- Replit Agent can generate complete applications from natural language descriptions, handle environment setup, install dependencies, and execute code
+- Accelerates development of complex features (simulation engine, lab builder, AI chatbot)
+- Our team can use Agent to scaffold features quickly
+
+**Built-in Deployment:**
+- Multiple deployment types available: Autoscale for web apps, Reserved VM for compute-intensive simulations, Static for landing pages, Scheduled for automation
+- No DevOps overhead for small team
+- Instant sharing and testing with users
+
+**Integrated Database & Storage:**
+- Built-in PostgreSQL database with 10GB free storage, automatic schema management via Agent, and time-travel rollback features
+- Object Storage backed by Google Cloud Storage for unstructured data like experiment videos and results
+- Perfect for storing protocols, user data, and experiment results
+
+**Real-time Collaboration:**
+- Team collaboration features and version control integration built-in
+- All 3 team members can work simultaneously
+- Integrated version control for tracking changes
+
+**Cost-Effective for MVP:**
+- Replit Core subscription ($15-20/month per user) includes everything needed
+- No separate hosting, database, or infrastructure costs
+- Freemium model aligns with our business model
+
+---
+
+## Core Features
+
+### 1. Virtual Science Labs
+
+#### 1.1 Lab Builder (MVP - Priority 1)
+**Description:** Drag-and-drop interface for designing custom experiments
+
+**Built with Replit:**
+- React frontend with HTML5 Canvas for visual lab interface
+- Agent-generated component library for equipment items
+- State management for lab configurations
+
+**Functionality:**
+- Equipment library with 20+ items (beakers, test tubes, pipettes, microscopes, centrifuges, pH meters, thermometers, Bunsen burners, spectrophotometers, petri dishes)
+- Drag equipment onto virtual workbench
+- Connect equipment to create experimental setups
+- Save and load custom lab configurations to Replit Database
+- Templates for common experiment types
+
+**User Flow:**
+1. Click "New Experiment"
+2. Browse equipment library by category
+3. Drag items to workbench
+4. Configure equipment parameters (volumes, temperatures, concentrations)
+5. Add reagents/samples from materials library
+6. Begin simulation
+
+**Replit Implementation:**
+```
+Frontend: React app with Fabric.js for canvas manipulation
+Backend: Node.js/Express API endpoints
+Database: PostgreSQL (experiment configs, user labs)
+Storage: Object Storage (equipment images, assets)
+```
+
+#### 1.2 Simulation Engine (MVP - Priority 1)
+**Description:** Physics and chemistry engine that accurately simulates experimental outcomes
+
+**Built with Replit:**
+- Python-based simulation microservice (separate Repl)
+- Leverages scientific computing libraries
+- API communication between frontend and simulation service
+
+**Functionality:**
+- Real-time simulation of chemical reactions (stoichiometry, equilibrium, kinetics)
+- Biological process modeling (cell growth, enzyme kinetics, DNA replication)
+- Environmental factors (temperature, pH, pressure effects)
+- Time acceleration (run multi-day experiments in minutes)
+- Realistic error modeling (contamination, measurement uncertainty)
+
+**Accuracy Requirements:**
+- Results must match published experimental data within ±10% margin
+- Chemical reactions follow thermodynamic principles
+- Biological models based on peer-reviewed literature
+- Known edge cases and limitations documented
+
+**Technical Approach:**
+- Use RDKit for chemistry calculations
+- BioPython for biological modeling
+- NumPy/SciPy for numerical simulations
+- Flask API to expose simulation endpoints
+- If computational complexity too high, simplify intermediate steps but maintain accurate final outcomes
+
+**Replit Deployment:**
+- Deploy simulation service as Reserved VM (compute-intensive)
+- Main app calls simulation API
+- Results cached in database to reduce computation
+
+#### 1.3 Data Visualization (MVP - Priority 1)
+**Description:** Real-time visualization of experimental data and results
+
+**Functionality:**
+- Live graphs (time series, concentration curves, dose-response)
+- Microscopy view simulation for biological experiments
+- Spectroscopy output (UV-vis, NMR, mass spec)
+- Tables for numerical data
+- Export data as CSV/JSON
+- Screenshot and video recording of experiments
+
+**Replit Implementation:**
+```
+Charts: Recharts or Chart.js
+Video Recording: MediaRecorder API
+Storage: Object Storage for videos (MP4)
+Export: Server-side CSV generation
+```
+
+#### 1.4 Protocol Management (MVP - Priority 2)
+**Description:** System for documenting, saving, and sharing experimental procedures
+
+**Functionality:**
+- Step-by-step protocol editor
+- Auto-generate protocol from completed experiment
+- Version control for protocols (using Replit's version control)
+- Fork and modify others' protocols
+- Search and filter protocol library
+- Export as PDF or lab notebook format
+
+**Database Schema (PostgreSQL):**
+```sql
+protocols:
+  - id, user_id, title, description
+  - equipment_list (JSON)
+  - procedure_steps (JSON)
+  - expected_outcomes
+  - created_at, updated_at
+  - public/private flag
+  - fork_count, view_count
+```
+
+### 2. AI Research Assistant
+
+#### 2.1 Conversational Interface (MVP - Priority 1)
+**Description:** ChatGPT-style interface for research assistance
+
+**Built with Replit:**
+- Integration with AI APIs (Anthropic Claude, OpenAI) similar to how Replit Agent uses industry-leading models
+- WebSocket for real-time chat
+- PostgreSQL for conversation history
+
+**Functionality:**
+- Natural language Q&A about biology and chemistry
+- Context-aware responses (knows what experiment user is running)
+- Multi-turn conversations with memory
+- Code generation for data analysis (Python/R)
+- LaTeX equation formatting
+- Citation of sources for all claims
+
+**Interaction Model:**
+- Sidebar chatbot always accessible during experiments
+- Can open in full-screen mode for detailed discussions
+- Conversation history saved per project
+- Export conversations as markdown
+
+**API Integration:**
+- Anthropic Claude API (or OpenAI GPT-4)
+- Environment variables for API keys (secured via Replit Secrets)
+- Rate limiting to control costs
+- Streaming responses for better UX
+
+#### 2.2 Experimental Design Support (MVP - Priority 2)
+**Description:** AI helps users plan and optimize experiments
+
+**Functionality:**
+- Suggest experimental designs for research questions
+- Recommend controls and replicates
+- Identify potential confounding variables
+- Propose alternative approaches
+- Calculate sample sizes and statistical power
+
+**User Flow:**
+1. User describes research question to chatbot
+2. AI asks clarifying questions
+3. AI proposes 2-3 experimental approaches with rationales
+4. User selects approach or asks for refinements
+5. AI generates detailed protocol and auto-populates lab builder
+
+#### 2.3 Troubleshooting (MVP - Priority 1)
+**Description:** AI diagnoses experimental problems and suggests solutions
+
+**Functionality:**
+- User reports unexpected results or errors
+- AI analyzes experiment parameters and results from database
+- Identifies likely causes (contamination, incorrect parameters, equipment failure)
+- Suggests corrective actions
+- Links to relevant literature on common issues
+
+**Example Integration:**
+```javascript
+// AI can access experiment data
+const experimentData = {
+  equipment: ['PCR machine', 'thermocycler'],
+  parameters: {temperature: 55, cycles: 30},
+  results: 'no amplification'
+};
+// Send to AI with context
+const diagnosis = await callAI(
+  `Diagnose PCR failure: ${JSON.stringify(experimentData)}`
+);
+```
+
+#### 2.4 Data Analysis (MVP - Priority 2)
+**Description:** AI interprets experimental results and performs statistical analysis
+
+**Functionality:**
+- Automatic statistical test selection (t-tests, ANOVA, regression)
+- Interpret graphs and identify trends
+- Flag outliers and suggest quality control measures
+- Generate summary statistics
+- Suggest next experiments based on results
+
+**Implementation:**
+- Python backend with scipy.stats for statistical tests
+- AI interprets numerical results and generates plain-language summaries
+- Export statistical reports as PDF
+
+#### 2.5 Writing Assistance (Post-MVP)
+**Description:** Help users write papers, grants, and reports
+
+**Functionality:**
+- Draft methods sections from protocols
+- Suggest relevant literature for introduction/discussion
+- Grammar and clarity improvements
+- Format references in various citation styles
+- Generate abstracts and summaries
+
+### 3. Academic Verification System
+
+#### 3.1 Source Citation (MVP - Priority 1)
+**Description:** All AI responses include traceable citations
+
+**Functionality:**
+- Inline citations linked to sources
+- Full bibliography at end of responses
+- Click citations to view original papers (open in new tab)
+- Filter by source type (peer-reviewed, preprint, textbook)
+
+**Source Integration via APIs:**
+- PubMed E-utilities API (free, comprehensive medical/bio literature)
+- arXiv API (chemistry/biology preprints)
+- Semantic Scholar API (broad scientific literature, free)
+- CrossRef API (DOI resolution)
+
+**Implementation:**
+- Vector database (embed scientific papers) for RAG
+- Could use Pinecone free tier or build simple in-memory vector store for MVP
+- AI generates citations automatically via prompt engineering
+
+#### 3.2 Expert Review System (Post-MVP)
+**Description:** Human experts validate AI-generated content
+
+**Functionality:**
+- AI suggestions flagged for expert review
+- Domain experts (PhD-level) review high-impact suggestions
+- Approval badges on verified content
+- Community reporting of errors
+- Continuous feedback loop for AI improvement
+
+#### 3.3 Confidence Scoring (MVP - Priority 2)
+**Description:** AI indicates certainty level of responses
+
+**Functionality:**
+- Confidence score (0-100%) displayed with each claim
+- Explanation of uncertainty sources
+- Alternative interpretations when confidence low
+- Warning labels for speculative content
+
+### 4. Collaboration Features
+
+#### 4.1 Protocol Sharing (MVP - Priority 2)
+**Description:** Users publish and discover protocols
+
+**Functionality:**
+- Public/private protocol repositories
+- Search by keywords, tags, categories
+- Sort by popularity, recency, success rate
+- One-click protocol import to own lab
+- Usage statistics (views, forks, citations)
+
+**Database Schema:**
+```sql
+protocol_metadata:
+  - views_count, forks_count, ratings
+  - success_rate (from community runs)
+  - tags (array)
+```
+
+#### 4.2 Peer Review System (Post-MVP)
+**Description:** Community reviews and validates protocols and results
+
+#### 4.3 Experiment Recording (MVP - Priority 2)
+**Description:** Share video recordings of virtual experiments
+
+**Functionality:**
+- Automatic recording of experiment execution using MediaRecorder API
+- Time-lapse for long experiments
+- Annotations and narration overlay
+- Share links or embed in protocols
+- Thumbnail previews in search results
+
+**Storage:**
+- Object Storage for video files (MP4), backed by Google Cloud Storage for scalability
+- Stream playback from Object Storage (no download required)
+- Maximum 10-minute duration per video (MVP)
+
+**Implementation:**
+```javascript
+// Record canvas activity
+const stream = canvas.captureStream(30); // 30 fps
+const recorder = new MediaRecorder(stream);
+// Upload to Object Storage when done
+await uploadToObjectStorage(videoBlob);
+```
+
+#### 4.4 Comments & Discussion (Post-MVP)
+**Description:** Threaded discussions on protocols and experiments
+
+### 5. User Management
+
+#### 5.1 Account Types & Monetization
+**Free Tier:**
+- 10 experiments per month
+- Access to basic equipment library (20 items)
+- AI chatbot: 50 messages per month
+- Protocol viewing unlimited
+- Protocol publishing: 3 per month
+- Storage: 500 MB
+- Video recording: 480p
+
+**Premium Tier ($15/month or $150/year):**
+- Unlimited experiments
+- Full equipment library (50+ items, updated regularly)
+- AI chatbot: 500 messages per month
+- Unlimited protocol publishing
+- Storage: 10 GB
+- Video recording: 1080p
+- Priority AI response time
+- Export data in all formats
+- Collaboration features (share private experiments)
+
+**Institution Tier (Custom pricing):**
+- All Premium features
+- Unlimited users in organization
+- SSO integration (can be implemented on Replit)
+- Custom branding
+- Dedicated support
+- API access for integration
+- Analytics dashboard
+- Admin controls and usage reports
+
+#### 5.2 Authentication
+**Implementation on Replit:**
+- Built-in authentication system or use Auth0/Firebase
+- JWT tokens stored securely
+- Password hashing with bcrypt
+- OAuth integration for Google/GitHub sign-in
+
+#### 5.3 Profile & Portfolio
+**Functionality:**
+- Display name, bio, institution, research interests
+- List of published protocols
+- Badges (experiments completed, reviews given, contributions)
+- Personal experiment library (private/public)
+- Following/followers system
+- Activity feed
+
+---
+
+## Technical Architecture on Replit
+
+### Application Structure
+
+**Main Repl (Web Application):**
+```
+Type: Web App (Autoscale Deployment)
+Stack: React (frontend) + Node.js/Express (backend)
+Database: PostgreSQL (built-in Replit Database)
+Storage: Object Storage for videos and assets
+```
+
+**Simulation Service Repl:**
+```
+Type: Reserved VM Deployment (compute-intensive)
+Stack: Python + Flask
+Libraries: RDKit, BioPython, NumPy, SciPy
+Communication: REST API to main app
+```
+
+**Database Schema (PostgreSQL):**
+```sql
+users: id, email, password_hash, tier, created_at
+experiments: id, user_id, config (JSON), results (JSON), created_at
+protocols: id, user_id, title, description, steps (JSON), public, created_at
+conversations: id, user_id, experiment_id, messages (JSON), created_at
+equipment_library: id, name, category, parameters (JSON), image_url
+```
+
+**Object Storage Buckets:**
+```
+experiment-videos/: Video recordings of experiments
+equipment-assets/: Images and 3D models of equipment
+user-exports/: CSV/PDF exports of data
+```
+
+### Frontend (React)
+**Technology:**
+- React with TypeScript
+- Tailwind CSS for styling (works great on Replit)
+- HTML5 Canvas (or Fabric.js) for lab interface
+- Recharts for data visualization
+- MediaRecorder API for video recording
+
+**Key Components:**
+```
+/src
+  /components
+    LabBuilder.tsx       // Main lab interface
+    EquipmentLibrary.tsx // Equipment selection
+    SimulationView.tsx   // Real-time results
+    ChatBot.tsx          // AI assistant
+    ProtocolEditor.tsx   // Protocol creation
+  /pages
+    Dashboard.tsx
+    ExperimentPage.tsx
+    ProtocolLibrary.tsx
+```
+
+### Backend (Node.js/Express)
+**API Endpoints:**
+```
+POST /api/experiments/create
+GET  /api/experiments/:id
+POST /api/experiments/:id/run
+GET  /api/protocols
+POST /api/protocols/create
+POST /api/chat/message
+POST /api/upload/video
+```
+
+**Integration with Simulation Service:**
+```javascript
+// Call Python simulation service
+const response = await fetch(
+  'https://simulation-service.repl.co/simulate',
+  {
+    method: 'POST',
+    body: JSON.stringify(experimentConfig)
+  }
+);
+const results = await response.json();
+```
+
+### AI Integration
+**Provider:** Anthropic Claude or OpenAI GPT-4
+**Implementation:**
+```javascript
+// Store API key in Replit Secrets
+const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+
+// Call API
+const response = await fetch('https://api.anthropic.com/v1/messages', {
+  method: 'POST',
+  headers: {
+    'x-api-key': ANTHROPIC_API_KEY,
+    'anthropic-version': '2023-06-01',
+    'content-type': 'application/json'
+  },
+  body: JSON.stringify({
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 1024,
+    messages: [{
+      role: 'user',
+      content: userMessage
+    }]
+  })
+});
+```
+
+**RAG for Scientific Literature:**
+- Embed scientific papers using OpenAI embeddings or free alternatives
+- Store embeddings in PostgreSQL with pgvector extension
+- Search relevant papers when answering questions
+- Include citations automatically
+
+### Deployment Strategy on Replit
+
+**MVP Deployment:**
+1. **Main App:** Autoscale Deployment
+   - Handles web traffic
+   - Scales automatically with users
+   - Connected to PostgreSQL database
+
+2. **Simulation Service:** Reserved VM Deployment
+   - Always running for instant simulation responses
+   - 2 vCPU / 4 GiB RAM configuration
+   - Higher compute for scientific calculations
+
+3. **Landing Page:** Static Deployment
+   - Marketing site separate from app
+   - No backend needed
+   - Fast loading
+
+**Database Management:**
+- Separate development and production databases to prevent accidental data corruption during development
+- Time-travel rollback feature allows restoring database to previous checkpoints
+- Automatic backups via Replit
+
+**Object Storage Setup:**
+- Create buckets via Object Storage pane in workspace, with zero configuration required
+- Use Replit Object Storage library for Python/TypeScript
+- Automatic authentication via Google Application Default Credentials
+
+---
+
+## MVP Development Plan with Replit Agent
+
+### Phase 1: Foundation (Weeks 1-4)
+
+**Using Replit Agent to Accelerate:**
+Agent can generate complete applications from natural language descriptions, handle environment setup, install dependencies, and integrate databases and third-party services
+
+**Week 1-2: Core Infrastructure**
+1. **Prompt Replit Agent:**
+   ```
+   "Build a full-stack web application for a virtual science lab platform with:
+   - User authentication (email/password + OAuth)
+   - PostgreSQL database with tables for users, experiments, protocols
+   - React frontend with routing (Dashboard, Lab Builder, Protocol Library)
+   - Express backend API
+   - Integration with Object Storage for video uploads"
+   ```
+
+2. **Agent will scaffold:**
+   - Project structure
+   - Database schema
+   - Authentication system
+   - Basic frontend components
+   - API endpoints
+
+3. **Manual refinement by team:**
+   - Review and test generated code
+   - Customize UI/UX
+   - Add validation and error handling
+
+**Week 3-4: Lab Builder Interface**
+1. **Prompt Agent:**
+   ```
+   "Create a drag-and-drop lab builder interface using React and HTML5 Canvas:
+   - Left sidebar with equipment library (beakers, microscopes, etc.)
+   - Center canvas where users drag equipment
+   - Equipment connections and configuration modals
+   - Save/load lab configurations to database"
+   ```
+
+2. **Add Equipment Library:**
+   - Manually create 20 basic equipment items
+   - Store in database with parameters
+   - Agent can help generate equipment data structure
+
+3. **Test and iterate:**
+   - User testing with basic drag-drop
+   - Refine UI based on feedback
+
+### Phase 2: Simulation Engine (Weeks 5-6)
+
+**Week 5: Python Simulation Service**
+1. **Create separate Repl for simulation service**
+2. **Prompt Agent:**
+   ```
+   "Build a Python Flask API for chemistry/biology simulations:
+   - Endpoint POST /simulate that accepts experiment configuration
+   - Use RDKit for chemistry calculations
+   - Use BioPython for biological modeling
+   - Return simulation results as JSON
+   - Handle 5 experiment types: acid-base titration, enzyme kinetics,
+     bacterial growth, spectrophotometry, DNA extraction"
+   ```
+
+3. **Manual work:**
+   - Implement actual scientific algorithms (this is domain expertise)
+   - Validate accuracy against published data
+   - Optimize performance
+
+**Week 6: Integration**
+- Connect main app to simulation service
+- Display results in real-time charts (use Recharts)
+- Add error handling
+- Test end-to-end experiment flow
+
+### Phase 3: AI Assistant (Weeks 7-8)
+
+**Week 7: Chat Interface**
+1. **Prompt Agent:**
+   ```
+   "Add an AI chatbot sidebar to the application:
+   - Chat interface with message history
+   - Integration with Anthropic Claude API
+   - Store conversations in PostgreSQL
+   - Context-aware (knows current experiment user is running)
+   - Display citations for scientific claims"
+   ```
+
+2. **Configure AI Integration:**
+   - Set up Anthropic API key in Replit Secrets
+   - Implement RAG with scientific papers (simple MVP version)
+   - Add PubMed API integration for citations
+
+**Week 8: AI Features**
+- Implement troubleshooting feature
+- Add experimental design suggestions
+- Test AI responses for accuracy
+- Refine prompts for better results
+
+### Phase 4: Polish & Launch (Week 9-10)
+
+**Week 9: Protocol Sharing**
+- Build protocol library view
+- Add search and filtering
+- Implement protocol publishing
+- Test sharing functionality
+
+**Week 10: Testing & Deployment**
+- End-to-end testing
+- Performance optimization
+- Deploy to production (Autoscale + Reserved VM)
+- Set up monitoring
+- Launch to beta users
+
+---
+
+## Replit-Specific Features to Leverage
+
+### 1. Replit Agent for Rapid Development
+**How to use:**
+- Start each major feature with detailed Agent prompts
+- Let Agent scaffold boilerplate code
+- Team manually refines domain-specific logic (simulations, scientific accuracy)
+- Use Agent for debugging and optimizations
+
+**Example prompts:**
+```
+"Add video recording to the lab interface using MediaRecorder API,
+ save videos to Object Storage, and display them in protocol pages"
+
+"Implement freemium tier restrictions: limit free users to 10 experiments
+ per month, track usage in database, show upgrade prompts"
+
+"Create admin dashboard to view user statistics, popular protocols,
+ and platform usage metrics"
+```
+
+### 2. Instant Collaboration
+- All 3 team members work in same Repl simultaneously
+- Real-time code synchronization
+- Built-in chat for team communication
+- Version control integrated
+
+### 3. Zero DevOps Overhead
+- No need to configure servers, just click Deploy button
+- Automatic HTTPS and SSL certificates
+- Custom domain support
+- No infrastructure management
+
+### 4. Database Time Travel
+- Snapshot system allows instant rollbacks of both code and database to previous states
+- Safe experimentation during development
+- Easy recovery from mistakes
+
+### 5. Built-in Monitoring
+- Resource usage visible in dashboard
+- Track database size, API calls, bandwidth
+- Cost transparency for scaling decisions
+
+---
+
+## Cost Analysis
+
+### Replit Costs (3-person team)
+**Development Phase:**
+- 3x Replit Core subscriptions: $45-60/month
+- Database: 10GB free, then $0.10/GB/month
+- Object Storage: Pay per GB stored + bandwidth
+- Estimated total: $50-100/month during MVP
+
+**Post-Launch (Month 1-3):**
+- Autoscale Deployment: Pay per vCPU-hour and RAM
+- Reserved VM (simulation service): ~$20-50/month (1-2 vCPUs)
+- Database scaling: ~$10-30/month
+- Object Storage: ~$20-50/month (videos)
+- Estimated total: $100-200/month
+
+**Growth Phase (Month 6+):**
+- Multiple Reserved VMs for simulations: $100-300/month
+- Increased database and storage: $50-200/month
+- Autoscale for web traffic: $50-200/month
+- Estimated total: $200-700/month at 1,000+ users
+
+### AI API Costs
+- Anthropic Claude API: ~$0.01-0.03 per message
+- 50 messages/month per free user: ~$0.50-1.50/user/month
+- 500 messages/month per premium user: ~$5-15/user/month
+- Need to optimize prompts and cache responses to control costs
+
+### Total MVP Cost Estimate
+**Months 1-3:** $150-300/month
+**Months 4-6:** $300-500/month
+**Month 12:** $500-1,000/month (at 1,000 users)
+
+**Revenue to Cover Costs:**
+- Need ~40 premium users ($15/month) to break even at Month 6
+- ~70 premium users to be profitable at Month 12
+
+---
+
+## Risk Mitigation
+
+### Technical Risks on Replit
+
+**Risk:** Simulation computations too slow on Replit infrastructure
+- **Mitigation:** Use Reserved VM with higher specs, optimize algorithms, cache results
+- **Fallback:** Implement queueing system, set expectations for simulation time
+
+**Risk:** AI API costs spiral out of control
+- **Mitigation:** Implement strict rate limiting, cache common responses, optimize prompts
+- **Fallback:** Reduce free tier AI messages, require premium for AI features
+
+**Risk:** Object Storage costs for videos become unsustainable
+- **Mitigation:** Compress videos aggressively, limit free tier video quality/length
+- **Fallback:** Restrict video recording to premium users only
+
+**Risk:** Replit platform limitations (quotas, rate limits)
+- **Mitigation:** Monitor usage closely, design around known limits
+- **Fallback:** Migrate critical components to separate infrastructure if needed
+
+### Business Risks
+
+**Risk:** Low user adoption
+- **Mitigation:** User interviews during development, early beta testing, partnerships with universities
+- **Fallback:** Pivot to specific niche (education only, single domain)
+
+**Risk:** Freemium model doesn't convert
+- **Mitigation:** Pricing research, A/B testing tiers, analyze conversion funnels
+- **Fallback:** Focus on institutional licensing, grant funding for academic use
+
+---
+
+## Development Workflow on Replit
+
+### Daily Team Workflow
+
+**Morning Standup (15 min):**
+- Review Repl changes from previous day
+- Assign Agent tasks vs. manual tasks
+- Discuss blockers
+
+**Development:**
+- Use Agent for new features, scaffolding, repetitive code
+- Manual work for scientific algorithms, UX refinement, testing
+- Commit changes frequently (built-in version control)
+- Test in live preview continuously
+
+**Code Review:**
+- Review Agent-generated code carefully
+- All code merged to main branch gets deployed automatically
+- Use rollback if issues occur
+
+**End of Day:**
+- Deploy latest changes to development environment
+- Test with internal users
+- Plan next day's tasks
+
+### Testing Strategy
+1. **Unit tests:** For critical functions (simulations, data analysis)
+2. **Integration tests:** API endpoints, database operations
+3. **Manual testing:** UI/UX, experiment workflows
+4. **User testing:** Beta users provide feedback weekly
+
+### Agent Usage Guidelines
+**Good uses of Agent:**
+- Scaffolding new features
+- Creating API endpoints
+- Database migrations
+- UI component generation
+- Debugging common errors
+- Writing documentation
+
+**Not suitable for Agent:**
+- Scientific algorithm implementation
+- Accuracy-critical calculations
+- Complex business logic requiring domain expertise
+- Security-sensitive code (review carefully)
+
+---
+
+## Go-to-Market Strategy
+
+### Pre-Launch (Weeks 1-10)
+**Beta Testing:**
+- Recruit 20-50 beta users from target segments
+- Use Replit's sharing features for easy access
+- Collect feedback via Google Forms
+- Weekly video calls with power users
+
+**Content Creation:**
+- Record demo videos showing Replit Agent building features
+- Write blog posts about development journey
+- Share progress on Twitter/LinkedIn
+- Create tutorial videos for using platform
+
+### Launch (Week 11-12)
+**Soft Launch:**
+- Share on Reddit (r/labrats, r/chemistry, r/biology)
+- Post on Hacker News
+- Reach out to science education communities
+- Contact university professors for classroom use
+
+**Public Launch:**
+- Submit to Product Hunt
+- Press release to science/tech publications
+- Announce on social media
+- Reach out to science YouTubers for reviews
+
+### Growth (Months 4-12)
+**Organic:**
+- SEO-optimized protocol library (searchable experiments)
+- User-generated content drives traffic
+- Word-of-mouth from beta users
+
+**Paid:**
+- Google Ads targeting "virtual lab," "chemistry simulation"
+- LinkedIn ads for industry R&D teams
+- Sponsor science podcasts
+
+**Partnerships:**
+- Educational institutions for bulk licensing
+- Scientific equipment vendors for co-marketing
+- Research consortia and networks
+
+---
+
+## Success Metrics & KPIs
+
+### User Engagement
+- Daily Active Users (DAU): 10% of registered (MVP), 20% (Year 1)
+- Experiments per user: 3+ per month
+- Session duration: 25+ minutes average
+- Return rate: 60% users return within 7 days
+
+### Feature Adoption
+- AI chatbot usage: 70%+ users try chatbot in first session
+- Protocol sharing: 30%+ users publish at least one protocol
+- Video recording: 40%+ experiments recorded
+
+### Quality
+- Simulation accuracy: <10% deviation from real-world results
+- AI response quality: 85%+ user satisfaction
+- Bug reports: <5 per 100 users per month
+
+### Business
+- Free-to-Premium conversion: 5-8%
+- Monthly Recurring Revenue (MRR): $10k by Month 6, $50k by Month 12
+- Customer Acquisition Cost (CAC): <$50
+- Lifetime Value (LTV): $200+ (12-month avg
