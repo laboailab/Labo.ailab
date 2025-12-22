@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb, decimal } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -9,6 +9,22 @@ import * as chat from "./models/chat";
 // Re-export integration models
 export * from "./models/auth";
 export * from "./models/chat";
+
+// === MATERIALS LIBRARY ===
+export const materials = pgTable("materials", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  formula: text("formula"),
+  physicalState: text("physical_state").notNull(), // solid, liquid, gas
+  color: text("color").notNull(),
+  basicHazards: text("basic_hazards").array(),
+  smell: text("smell"),
+  type: text("type", { enum: ["chemical", "apparatus"] }).notNull(),
+});
+
+export const insertMaterialSchema = createInsertSchema(materials).omit({ id: true });
+export type Material = typeof materials.$inferSelect;
+export type InsertMaterial = z.infer<typeof insertMaterialSchema>;
 
 // === LABS / EXPERIMENTS ===
 export const labs = pgTable("labs", {
@@ -54,6 +70,3 @@ export const insertProtocolSchema = createInsertSchema(protocols).omit({
 
 export type Protocol = typeof protocols.$inferSelect;
 export type InsertProtocol = z.infer<typeof insertProtocolSchema>;
-
-// === RELATIONS ===
-// (Optional: Define relations if needed for Drizzle queries)

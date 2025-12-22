@@ -8,6 +8,13 @@ import { registerChatRoutes } from "./replit_integrations/chat";
 import { registerImageRoutes } from "./replit_integrations/image";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -20,6 +27,17 @@ export async function registerRoutes(
   registerObjectStorageRoutes(app);
 
   // === APP ROUTES ===
+
+  // Materials
+  app.get(api.materials.list.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const materials = await storage.getMaterials();
+      res.json(materials);
+    } catch (err) {
+      console.error("Error fetching materials:", err);
+      res.status(500).json({ message: "Failed to fetch materials" });
+    }
+  });
 
   // Labs
   app.get(api.labs.list.path, isAuthenticated, async (req: any, res) => {
@@ -41,6 +59,47 @@ export async function registerRoutes(
     }
 
     res.json(lab);
+  });
+
+  app.post(api.labs.react.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const id = Number(req.params.id);
+      const lab = await storage.getLab(id);
+      if (!lab) return res.status(404).json({ message: "Lab not found" });
+      if (lab.userId !== req.user.claims.sub) return res.status(403).json({ message: "Unauthorized" });
+
+      const input = api.labs.react.input.parse(req.body);
+      
+      const prompt = `You are a virtual science lab simulation engine. 
+A user is combining the following materials in a virtual lab:
+${JSON.stringify(input.materials)}
+Conditions: ${JSON.stringify(input.conditions)}
+
+Infer the reaction outcome. Return ONLY a JSON object in this format:
+{
+  "reaction": true | false,
+  "reaction_type": "acid-base | precipitation | gas evolution | redox | none",
+  "products": ["formula1", "formula2"],
+  "visual": "description of visual changes",
+  "gas": "description of gas if any, else null",
+  "smell": "description of smell if any",
+  "temperature_change": "increase | decrease | none",
+  "safety_warnings": ["warning1", "warning2"],
+  "explanation": "student-friendly explanation"
+}`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5.1",
+        messages: [{ role: "user", content: prompt }],
+        response_format: { type: "json_object" },
+      });
+
+      const reactionData = JSON.parse(response.choices[0]?.message?.content || "{}");
+      res.json(reactionData);
+    } catch (err) {
+      console.error("AI Reaction Error:", err);
+      res.status(500).json({ message: "Failed to simulate reaction" });
+    }
   });
 
   app.post(api.labs.create.path, isAuthenticated, async (req: any, res) => {

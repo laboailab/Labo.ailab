@@ -1,12 +1,16 @@
 import { db } from "./db";
 import { 
-  labs, protocols,
+  labs, protocols, materials,
   type InsertLab, type InsertProtocol,
-  type Lab, type Protocol
+  type Lab, type Protocol, type Material
 } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
+  // Materials
+  getMaterials(): Promise<Material[]>;
+  getMaterial(id: number): Promise<Material | undefined>;
+
   // Labs
   getLabs(userId: string): Promise<Lab[]>;
   getLab(id: number): Promise<Lab | undefined>;
@@ -24,6 +28,16 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  // === MATERIALS ===
+  async getMaterials(): Promise<Material[]> {
+    return await db.select().from(materials);
+  }
+
+  async getMaterial(id: number): Promise<Material | undefined> {
+    const [material] = await db.select().from(materials).where(eq(materials.id, id));
+    return material;
+  }
+
   // === LABS ===
   async getLabs(userId: string): Promise<Lab[]> {
     return await db.select().from(labs).where(eq(labs.userId, userId)).orderBy(desc(labs.createdAt));
