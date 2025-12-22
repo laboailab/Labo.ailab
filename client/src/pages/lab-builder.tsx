@@ -97,9 +97,40 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
   };
 
   const updateEquipmentPosition = (id: string, x: number, y: number) => {
-    setEquipment(prev => prev.map(item => 
-      item.id === id ? { ...item, x, y } : item
-    ));
+    setEquipment(prev => {
+      const movedItem = prev.find(item => item.id === id);
+      if (!movedItem) return prev;
+
+      const otherItems = prev.filter(item => item.id !== id);
+      const collidingItem = otherItems.find(item => {
+        const dx = Math.abs(item.x - x);
+        const dy = Math.abs(item.y - y);
+        return dx < 60 && dy < 60; // Mixing threshold
+      });
+
+      if (collidingItem && movedItem.type === 'chemical' && collidingItem.type === 'chemical') {
+        const mixedItem = {
+          ...collidingItem,
+          name: `${collidingItem.name} + ${movedItem.name}`,
+          formula: `${collidingItem.formula} + ${movedItem.formula}`,
+          properties: {
+            ...collidingItem.properties,
+            quantity: (parseFloat(collidingItem.properties.quantity || "0") + parseFloat(movedItem.properties.quantity || "0")).toString()
+          },
+          isMixed: true,
+          components: [...(collidingItem.components || [collidingItem.name]), movedItem.name]
+        };
+        
+        toast({
+          title: "Materials Mixed",
+          description: `Combined ${movedItem.name} with ${collidingItem.name}. Ready for simulation.`,
+        });
+
+        return prev.filter(item => item.id !== id && item.id !== collidingItem.id).concat(mixedItem);
+      }
+
+      return prev.map(item => item.id === id ? { ...item, x, y } : item);
+    });
   };
 
   const updateEquipmentProperty = (id: string, key: string, value: string) => {
@@ -134,15 +165,15 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
     setSimulationResult(null);
 
     try {
-      const chemicals = equipment.filter(e => e.type === 'chemical');
+      const reactionParticipants = equipment.filter(e => e.type === 'chemical');
+      
       const res = await fetch(buildUrl(api.labs.react.path, { id: labId || 0 }), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          materials: chemicals.map(c => ({
-            name: c.name,
-            quantity: `${c.properties.quantity}${c.properties.unit}`,
-          })),
+          materials: reactionParticipants.flatMap(e => 
+            e.isMixed ? e.components.map((name: string) => ({ name, quantity: "10mL" })) : [{ name: e.name, quantity: `${e.properties.quantity}${e.properties.unit}` }]
+          ),
           conditions: {
             temperature: "25C",
             containerState: "open"
@@ -321,11 +352,19 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                     onClick={(e) => { e.stopPropagation(); setSelectedId(item.id); }}
                     className={cn(
                       "absolute cursor-move p-4 rounded-xl transition-all duration-200 group z-10 flex flex-col items-center",
-                      isSelected ? "bg-primary/10 ring-1 ring-primary/50 shadow-[0_0_15px_rgba(0,255,255,0.15)]" : "hover:bg-white/5"
+                      isSelected ? "bg-primary/10 ring-1 ring-primary/50 shadow-[0_0_15px_rgba(0,255,255,0.15)]" : "hover:bg-white/5",
+                      item.isMixed && "bg-gradient-to-br from-cyan-500/10 to-purple-500/10 border border-primary/30"
                     )}
                   >
-                    <Icon className={cn("w-14 h-14", item.type === 'chemical' ? "text-cyan-400" : "text-muted-foreground")} />
-                    <span className="text-[10px] mt-1 font-bold opacity-0 group-hover:opacity-100 transition-opacity bg-background/80 px-1 rounded uppercase tracking-tighter">
+                    <div className="relative">
+                      <Icon className={cn("w-14 h-14", item.type === 'chemical' ? "text-cyan-400" : "text-muted-foreground")} />
+                      {item.isMixed && (
+                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center shadow-lg">
+                          <span className="text-[8px] font-bold text-primary-foreground">{item.components?.length}</span>
+                        </div>
+                      )}
+                    </div>
+                    <span className="text-[10px] mt-1 font-bold opacity-0 group-hover:opacity-100 transition-opacity bg-background/80 px-1 rounded uppercase tracking-tighter max-w-[120px] truncate">
                       {item.name}
                     </span>
                   </div>
