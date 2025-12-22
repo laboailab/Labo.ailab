@@ -74,7 +74,8 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
   useEffect(() => {
     if (existingLab) {
       setLabTitle(existingLab.title);
-      setEquipment(existingLab.configuration?.equipment || []);
+      const config = existingLab.configuration as { equipment?: any[] };
+      setEquipment(config?.equipment || []);
     }
   }, [existingLab]);
 
@@ -419,48 +420,54 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                     <h4 className="font-display font-bold text-sm uppercase tracking-wider">Simulation Report</h4>
                     <span className={cn(
                       "text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-tighter",
-                      simulationResult.reaction ? "bg-green-500/20 text-green-400" : "bg-muted text-muted-foreground"
+                      simulationResult.reaction ? "bg-green-500/20 text-green-400" : "bg-yellow-500/20 text-yellow-400"
                     )}>
                       {simulationResult.reaction ? simulationResult.reaction_type : "No Reaction"}
                     </span>
                   </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {simulationResult.reaction ? simulationResult.explanation : "No reaction occurs :("}
-                  </p>
-                  {simulationResult.reaction && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 pt-3 border-t border-border/50">
-                      <div>
-                        <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Visual Changes</div>
-                        <div className="text-xs">{simulationResult.visual}</div>
-                      </div>
-                      <div className="space-y-3">
-                        <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Detailed Products</div>
-                        <div className="space-y-2">
-                          {simulationResult.products.map((product: any, idx: number) => (
-                            <div key={idx} className="bg-secondary/20 p-2 rounded-lg border border-border/50">
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-xs font-bold text-primary">{product.name}</span>
-                                <span className="text-[10px] font-mono text-muted-foreground">{product.formula}</span>
-                              </div>
-                              <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
-                                <span className="text-muted-foreground">State: <span className="text-foreground capitalize">{product.physical_state}</span></span>
-                                <span className="text-muted-foreground">Color: <span className="text-foreground">{product.color}</span></span>
-                                <span className="text-muted-foreground">Smell: <span className="text-foreground">{product.smell}</span></span>
-                                <span className="text-muted-foreground">Prop: <span className="text-foreground">{product.chemical_properties}</span></span>
-                              </div>
-                              {product.hazards?.length > 0 && (
-                                <div className="mt-1 flex flex-wrap gap-1">
-                                  {product.hazards.map((h: string, i: number) => (
-                                    <span key={i} className="bg-red-500/10 text-red-500 text-[8px] px-1 rounded border border-red-500/20">{h}</span>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                  {!simulationResult.reaction && (
+                    <div className="flex items-center gap-2 text-yellow-500 font-bold text-sm mb-2">
+                      <AlertTriangle className="w-4 h-4" />
+                      No reactions occurs :(
                     </div>
                   )}
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {simulationResult.explanation}
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 pt-3 border-t border-border/50">
+                    <div>
+                      <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">Visual Changes</div>
+                      <div className="text-xs">{simulationResult.visual}</div>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">
+                        {simulationResult.reaction ? "Detailed Products" : "Substances Present"}
+                      </div>
+                      <div className="space-y-2">
+                        {simulationResult.products.map((product: any, idx: number) => (
+                          <div key={idx} className="bg-secondary/20 p-2 rounded-lg border border-border/50">
+                            <div className="flex justify-between items-center mb-1">
+                              <span className="text-xs font-bold text-primary">{product.name}</span>
+                              <span className="text-[10px] font-mono text-muted-foreground">{product.formula}</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
+                              <span className="text-muted-foreground">State: <span className="text-foreground capitalize">{product.physical_state}</span></span>
+                              <span className="text-muted-foreground">Color: <span className="text-foreground">{product.color}</span></span>
+                              <span className="text-muted-foreground">Smell: <span className="text-foreground">{product.smell}</span></span>
+                              <span className="text-muted-foreground">Prop: <span className="text-foreground">{product.chemical_properties}</span></span>
+                            </div>
+                            {product.hazards?.length > 0 && (
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                {product.hazards.map((h: string, i: number) => (
+                                  <span key={i} className="bg-red-500/10 text-red-500 text-[8px] px-1 rounded border border-red-500/20">{h}</span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

@@ -75,7 +75,10 @@ A user is combining the following materials in a virtual lab:
 ${JSON.stringify(input.materials)}
 Conditions: ${JSON.stringify(input.conditions)}
 
-Infer the reaction outcome. Return ONLY a JSON object in this format:
+Infer the reaction outcome. Be scientifically accurate.
+If NO chemical reaction occurs, set "reaction" to false and list the original materials in the "products" array as they still exist in the mixture.
+
+Return ONLY a JSON object in this format:
 {
   "reaction": true | false,
   "reaction_type": "acid-base | precipitation | gas evolution | redox | none",
@@ -90,12 +93,12 @@ Infer the reaction outcome. Return ONLY a JSON object in this format:
       "hazards": ["hazard1", "hazard2"]
     }
   ],
-  "visual": "description of visual changes",
+  "visual": "description of visual changes (even if it's just 'no change')",
   "gas": "description of gas if any, else null",
   "smell": "description of smell if any",
   "temperature_change": "increase | decrease | none",
   "safety_warnings": ["warning1", "warning2"],
-  "explanation": "student-friendly explanation"
+  "explanation": "student-friendly explanation of WHY a reaction happened or WHY it did not"
 }`;
 
       const response = await openai.chat.completions.create({
