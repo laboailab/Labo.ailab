@@ -79,7 +79,17 @@ Infer the reaction outcome. Return ONLY a JSON object in this format:
 {
   "reaction": true | false,
   "reaction_type": "acid-base | precipitation | gas evolution | redox | none",
-  "products": ["formula1", "formula2"],
+  "products": [
+    {
+      "name": "Full product name",
+      "formula": "Chemical formula",
+      "physical_state": "solid | liquid | gas",
+      "color": "Color description",
+      "smell": "Smell description",
+      "chemical_properties": "Brief description of chemical properties",
+      "hazards": ["hazard1", "hazard2"]
+    }
+  ],
   "visual": "description of visual changes",
   "gas": "description of gas if any, else null",
   "smell": "description of smell if any",

@@ -30,7 +30,15 @@ export const reactionRequestSchema = z.object({
 export const reactionResponseSchema = z.object({
   reaction: z.boolean(),
   reaction_type: z.string(),
-  products: z.array(z.string()),
+  products: z.array(z.object({
+    name: z.string(),
+    formula: z.string(),
+    physical_state: z.string(),
+    color: z.string(),
+    smell: z.string(),
+    chemical_properties: z.string(),
+    hazards: z.array(z.string()),
+  })),
   visual: z.string(),
   gas: z.string().nullable(),
   smell: z.string(),
