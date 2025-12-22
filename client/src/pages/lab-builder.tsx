@@ -161,13 +161,39 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
 
   const runSimulation = async () => {
     if (equipment.length === 0) return;
+    
+    let currentId = labId;
+    if (isNew) {
+      toast({
+        title: "Saving Lab",
+        description: "Your lab must be saved before simulating.",
+      });
+      try {
+        const payload = {
+          title: labTitle,
+          status: "draft" as const,
+          configuration: { equipment }
+        };
+        const result = await createLab.mutateAsync(payload);
+        currentId = result.id;
+        setLocation(`/labs/${result.id}`);
+      } catch (err) {
+        toast({
+          title: "Save Failed",
+          description: "Could not save lab to start simulation.",
+          variant: "destructive"
+        });
+        return;
+      }
+    }
+
     setIsSimulating(true);
     setSimulationResult(null);
 
     try {
       const reactionParticipants = equipment.filter(e => e.type === 'chemical');
       
-      const res = await fetch(buildUrl(api.labs.react.path, { id: labId || 0 }), {
+      const res = await fetch(buildUrl(api.labs.react.path, { id: currentId! }), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -399,7 +425,7 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    {simulationResult.explanation}
+                    {simulationResult.reaction ? simulationResult.explanation : "No reaction occurs :("}
                   </p>
                   {simulationResult.reaction && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 pt-3 border-t border-border/50">
