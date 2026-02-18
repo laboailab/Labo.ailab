@@ -251,24 +251,24 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
   const selectedItem = equipment.find(e => e.id === selectedId);
 
   return (
-    <div className="h-[calc(100vh-theme(spacing.24))] flex flex-col font-body">
-      <div className="flex-1 flex gap-4 overflow-hidden">
-        <div className="w-72 bg-card rounded-none border-2 border-foreground p-4 flex flex-col gap-4 overflow-y-auto shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+    <div className="h-[calc(100vh-theme(spacing.24))] flex flex-col font-sans">
+      <div className="flex-1 flex gap-6 overflow-hidden">
+        <div className="w-72 bg-card rounded-xl border p-4 flex flex-col gap-4 overflow-y-auto shadow-sm">
           <div>
-            <h3 className="font-display font-black text-foreground text-[10px] uppercase tracking-[0.2em] mb-3">Chemicals</h3>
+            <h3 className="font-semibold text-muted-foreground text-[10px] uppercase tracking-widest mb-3">Chemicals</h3>
             <div className="grid grid-cols-1 gap-2">
               {materials.filter((m: any) => m.type === 'chemical').map((m: any) => (
                 <button
                   key={m.id}
                   onClick={() => addMaterial(m)}
-                  className="flex items-center gap-3 p-2 bg-background rounded-none border-2 border-foreground hover:bg-primary transition-all text-left group shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0.5 active:translate-x-0.5 active:shadow-none"
+                  className="flex items-center gap-3 p-2 bg-background rounded-lg border hover:border-primary/50 hover:bg-primary/5 transition-all text-left group"
                 >
-                  <div className="w-8 h-8 border-2 border-foreground flex items-center justify-center bg-white">
-                    <FlaskConical className="w-4 h-4 text-black" />
+                  <div className="w-8 h-8 rounded-md border flex items-center justify-center bg-white group-hover:border-primary transition-colors">
+                    <FlaskConical className="w-4 h-4 text-foreground" />
                   </div>
                   <div>
-                    <div className="text-xs font-black uppercase tracking-tight">{m.name}</div>
-                    <div className="text-[9px] text-muted-foreground font-mono font-bold">{m.formula}</div>
+                    <div className="text-xs font-bold">{m.name}</div>
+                    <div className="text-[9px] text-muted-foreground font-mono">{m.formula}</div>
                   </div>
                 </button>
               ))}
@@ -276,7 +276,7 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
           </div>
 
           <div>
-            <h3 className="font-display font-black text-foreground text-[10px] uppercase tracking-[0.2em] mb-3">Apparatus</h3>
+            <h3 className="font-semibold text-muted-foreground text-[10px] uppercase tracking-widest mb-3">Apparatus</h3>
             <div className="grid grid-cols-2 gap-2">
               {materials.filter((m: any) => m.type === 'apparatus').map((m: any) => {
                 const Icon = EQUIPMENT_ICONS[m.name.toLowerCase()] || Beaker;
@@ -284,39 +284,39 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                   <button
                     key={m.id}
                     onClick={() => addMaterial(m)}
-                    className="flex flex-col items-center justify-center p-3 bg-background rounded-none border-2 border-foreground hover:bg-primary transition-all group shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0.5 active:translate-x-0.5 active:shadow-none"
+                    className="flex flex-col items-center justify-center p-3 bg-background rounded-lg border hover:border-primary/50 hover:bg-primary/5 transition-all group"
                   >
-                    <Icon className="w-6 h-6 mb-1 text-black" />
-                    <span className="text-[9px] font-black uppercase text-center leading-tight tracking-tighter">{m.name}</span>
+                    <Icon className="w-6 h-6 mb-1 text-foreground" />
+                    <span className="text-[9px] font-bold text-center leading-tight">{m.name}</span>
                   </button>
                 );
               })}
             </div>
           </div>
           
-          <div className="mt-auto p-4 bg-primary border-2 border-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-            <h4 className="text-black font-display font-black text-[10px] mb-3 flex items-center gap-2 uppercase tracking-widest italic">
-              <Settings2 className="w-3 h-3" /> PROPERTIES
+          <div className="mt-auto p-4 bg-primary/5 border rounded-xl">
+            <h4 className="text-primary font-bold text-[10px] mb-3 flex items-center gap-2 uppercase tracking-tight">
+              <Settings2 className="w-3 h-3" /> Properties
             </h4>
             {selectedItem ? (
               <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-black/20 pb-2">
-                  <span className="text-[10px] font-black uppercase italic tracking-tighter">{selectedItem.name}</span>
+                <div className="flex items-center justify-between border-b border-primary/10 pb-2">
+                  <span className="text-[10px] font-bold uppercase">{selectedItem.name}</span>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[9px] uppercase font-black tracking-widest text-black/60">Quantity</label>
+                  <label className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground">Quantity</label>
                   <div className="flex gap-2">
                     <Input 
                       type="number" 
                       value={selectedItem.properties.quantity} 
                       onChange={(e) => updateEquipmentProperty(selectedId!, 'quantity', e.target.value)}
-                      className="h-8 text-xs rounded-none border-2 border-foreground bg-white" 
+                      className="h-8 text-xs rounded-md border bg-white" 
                     />
                     <Select 
                       value={selectedItem.properties.unit}
                       onValueChange={(val) => updateEquipmentProperty(selectedId!, 'unit', val)}
                     >
-                      <SelectTrigger className="h-8 w-20 text-xs rounded-none border-2 border-foreground bg-white">
+                      <SelectTrigger className="h-8 w-20 text-xs rounded-md border bg-white">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -330,45 +330,46 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                 <Button 
                   variant="destructive" 
                   size="sm" 
-                  className="w-full h-8 text-[10px] uppercase font-black rounded-none border-2 border-foreground shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0.5 active:translate-x-0.5 active:shadow-none"
+                  className="w-full h-8 text-[10px] uppercase font-bold rounded-md"
                   onClick={() => removeEquipment(selectedId!)}
                 >
-                  REMOVE
+                  Remove Item
                 </Button>
               </div>
             ) : (
-              <p className="text-[9px] text-black/60 italic font-bold uppercase tracking-tighter">Select item to config</p>
+              <p className="text-[9px] text-muted-foreground italic font-medium uppercase tracking-tight text-center">Select item to config</p>
             )}
           </div>
         </div>
 
-        <div className="flex-1 flex flex-col gap-4 overflow-hidden">
-          <div className="flex-1 bg-white rounded-none border-2 border-foreground relative overflow-hidden grid-bg shadow-[inset_4px_4px_10px_rgba(0,0,0,0.05)]">
-            <header className="h-12 border-b-2 border-foreground flex items-center justify-between px-4 bg-primary">
+        <div className="flex-1 flex flex-col gap-6 overflow-hidden">
+          <div className="flex-1 bg-white rounded-xl border relative overflow-hidden grid-bg shadow-inner">
+            <header className="h-12 border-b flex items-center justify-between px-4 bg-primary/5">
               <div className="flex items-center gap-3">
-                <FlaskConical className="w-5 h-5 text-black" />
-                <h1 className="font-display font-black italic tracking-tighter text-base uppercase text-black">{labTitle}</h1>
+                <FlaskConical className="w-5 h-5 text-primary" />
+                <h1 className="font-display font-bold tracking-tight text-base uppercase">{labTitle}</h1>
               </div>
               <div className="flex items-center gap-2">
                 <Button 
                   onClick={runSimulation}
                   disabled={isSimulating || equipment.length === 0}
-                  className="rounded-none border-2 border-foreground bg-white text-black hover:bg-black hover:text-white font-black h-8 px-6 text-xs italic tracking-tighter shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-0.5 active:translate-x-0.5 active:shadow-none"
+                  className="rounded-md bg-primary text-primary-foreground font-bold h-8 px-6 text-xs shadow-sm"
                 >
-                  {isSimulating ? "SIMULATING..." : "RUN"}
+                  {isSimulating ? "Simulating..." : "Run"}
                 </Button>
                 <Button 
                   onClick={() => setEquipment([])}
                   variant="outline"
-                  className="rounded-none border-2 border-foreground bg-transparent font-black h-8 px-4 text-black hover:bg-black hover:text-primary text-xs italic tracking-tighter"
+                  className="rounded-md border-primary/20 bg-transparent font-bold h-8 px-4 text-foreground hover:bg-primary/10 text-xs"
                 >
-                  RESET
+                  Reset
                 </Button>
                 <Button 
                   onClick={handleSave}
-                  className="rounded-none border-2 border-foreground bg-black text-white font-black h-8 px-4 text-xs italic tracking-tighter"
+                  variant="secondary"
+                  className="rounded-md font-bold h-8 px-4 text-xs"
                 >
-                  SAVE
+                  Save
                 </Button>
               </div>
             </header>
@@ -390,18 +391,18 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                       )}
                     >
                       <div className={cn(
-                        "w-20 h-20 border-2 border-foreground bg-white flex items-center justify-center relative shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all",
-                        selectedId === item.id && "bg-primary border-black ring-4 ring-primary/20",
-                        item.isMixed && "bg-gradient-to-tr from-primary/20 to-white"
+                        "w-20 h-20 border rounded-2xl bg-white flex items-center justify-center relative shadow-sm transition-all",
+                        selectedId === item.id && "border-primary ring-4 ring-primary/10",
+                        item.isMixed && "bg-gradient-to-tr from-primary/5 to-white border-primary/30"
                       )}>
-                        <Icon className={cn("w-10 h-10 text-black", item.type === 'chemical' && "opacity-80")} />
+                        <Icon className={cn("w-10 h-10 text-foreground", item.type === 'chemical' && "opacity-80")} />
                         {item.isMixed && (
-                          <div className="absolute -top-2 -right-2 w-6 h-6 bg-black text-white border-2 border-white rounded-none flex items-center justify-center font-black text-[10px]">
+                          <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-bold text-[9px]">
                             {item.components?.length}
                           </div>
                         )}
                       </div>
-                      <span className="text-[9px] font-black uppercase tracking-[0.2em] bg-black text-white px-2 py-0.5 italic">
+                      <span className="text-[9px] font-bold uppercase tracking-wider bg-background/80 backdrop-blur-sm border rounded px-2 py-0.5">
                         {item.name}
                       </span>
                     </div>
@@ -413,7 +414,7 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <div className="text-center opacity-10">
                     <FlaskConical className="w-32 h-32 mx-auto mb-4" />
-                    <p className="font-display font-black italic text-4xl uppercase tracking-tighter">WORKBENCH</p>
+                    <p className="font-display font-bold text-4xl uppercase tracking-widest text-foreground">Workbench</p>
                   </div>
                 </div>
               )}
@@ -421,47 +422,47 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
           </div>
 
           {simulationResult && (
-            <div className="h-56 bg-white border-2 border-foreground p-6 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-y-auto animate-in slide-in-from-bottom-4">
+            <div className="h-56 bg-card border rounded-xl p-6 shadow-sm overflow-y-auto animate-in slide-in-from-bottom-4">
               <div className="flex items-start gap-6">
-                <div className="w-12 h-12 border-2 border-foreground bg-primary flex items-center justify-center flex-shrink-0 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                  <Info className="w-6 h-6 text-black" />
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Info className="w-6 h-6 text-primary" />
                 </div>
                 <div className="flex-1 space-y-4 text-left">
-                  <div className="flex items-center justify-between border-b-2 border-black/10 pb-2">
-                    <h4 className="font-display font-black text-lg uppercase tracking-tighter italic italic">REPORT</h4>
+                  <div className="flex items-center justify-between border-b pb-2">
+                    <h4 className="font-display font-bold text-lg uppercase tracking-tight">Report</h4>
                     <span className={cn(
-                      "text-[10px] font-black px-3 py-1 border-2 border-foreground uppercase tracking-widest italic",
-                      simulationResult.reaction ? "bg-primary text-black" : "bg-white text-muted-foreground"
+                      "text-[10px] font-bold px-3 py-1 rounded-full border uppercase tracking-widest",
+                      simulationResult.reaction ? "bg-primary/20 text-primary border-primary/30" : "bg-muted text-muted-foreground"
                     )}>
-                      {simulationResult.reaction ? simulationResult.reaction_type : "NO REACTION"}
+                      {simulationResult.reaction ? simulationResult.reaction_type : "No Reaction"}
                     </span>
                   </div>
                   {!simulationResult.reaction && (
-                    <div className="flex items-center gap-2 text-black font-black text-xs uppercase tracking-widest bg-yellow-400 border-2 border-foreground px-3 py-1 w-fit shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                    <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest bg-primary/5 border rounded px-3 py-1 w-fit">
                       <AlertTriangle className="w-4 h-4" />
-                      STABLE MIXTURE
+                      Stable Mixture
                     </div>
                   )}
-                  <p className="text-sm font-bold leading-relaxed text-foreground italic">
+                  <p className="text-sm font-medium leading-relaxed text-foreground">
                     {simulationResult.explanation}
                   </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t-2 border-black/10">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t">
                     <div>
-                      <div className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2 italic">Visual Observations</div>
-                      <div className="text-xs font-bold leading-snug">{simulationResult.visual}</div>
+                      <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Visual Observations</div>
+                      <div className="text-xs font-medium leading-snug">{simulationResult.visual}</div>
                     </div>
                     <div className="space-y-4">
-                      <div className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2 italic">
+                      <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">
                         {simulationResult.reaction ? "Reaction Products" : "Substance Inventory"}
                       </div>
                       <div className="space-y-3">
                         {simulationResult.products.map((product: any, idx: number) => (
-                          <div key={idx} className="border-2 border-foreground p-3 bg-background shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                          <div key={idx} className="border rounded-lg p-3 bg-background shadow-sm">
                             <div className="flex justify-between items-center mb-2">
-                              <span className="text-xs font-black uppercase italic tracking-tighter">{product.name}</span>
-                              <span className="text-[9px] font-mono font-bold bg-black text-white px-1">{product.formula}</span>
+                              <span className="text-xs font-bold uppercase tracking-tight">{product.name}</span>
+                              <span className="text-[9px] font-mono font-bold bg-muted text-muted-foreground px-1 rounded">{product.formula}</span>
                             </div>
-                            <div className="grid grid-cols-2 gap-2 text-[9px] font-bold uppercase tracking-tighter">
+                            <div className="grid grid-cols-2 gap-2 text-[9px] font-semibold uppercase tracking-tight">
                               <span className="text-muted-foreground">State: <span className="text-foreground">{product.physical_state}</span></span>
                               <span className="text-muted-foreground">Color: <span className="text-foreground">{product.color}</span></span>
                             </div>
