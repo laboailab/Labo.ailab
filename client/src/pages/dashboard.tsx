@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { 
   FlaskConical, 
@@ -17,6 +18,17 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { data: labs, isLoading: loadingLabs } = useLabs();
   const { data: protocols, isLoading: loadingProtocols } = useProtocols();
+
+  if (loadingLabs || loadingProtocols) {
+    return (
+      <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+        <div className="flex flex-col items-center gap-4">
+          <Activity className="w-8 h-8 text-primary animate-pulse" />
+          <p className="text-sm font-mono text-muted-foreground animate-pulse tracking-widest uppercase">Initializing Systems...</p>
+        </div>
+      </div>
+    );
+  }
 
   const container = {
     hidden: { opacity: 0 },
