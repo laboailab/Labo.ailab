@@ -60,18 +60,7 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
   
   const createLab = useCreateLab();
   const updateLab = useUpdateLab();
-  const { data: existingLab, isLoading } = useLab(labId || 0);
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <FlaskConical className="w-12 h-12 text-primary animate-pulse" />
-          <p className="text-sm font-mono text-muted-foreground animate-pulse tracking-widest uppercase">Calibrating Lab Equipment...</p>
-        </div>
-      </div>
-    );
-  }
+  const { data: existingLab, isLoading: isLoadingLab } = useLab(labId || 0);
 
   const { data: materials = [] } = useQuery({
     queryKey: [api.materials.list.path],
@@ -89,6 +78,17 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
       setEquipment(config?.equipment || []);
     }
   }, [existingLab]);
+
+  if (isLoadingLab) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <FlaskConical className="w-12 h-12 text-primary animate-pulse" />
+          <p className="text-sm font-mono text-muted-foreground animate-pulse tracking-widest uppercase">Calibrating Lab Equipment...</p>
+        </div>
+      </div>
+    );
+  }
 
   const addMaterial = (material: any) => {
     const newItem = {
