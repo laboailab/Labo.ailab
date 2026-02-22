@@ -79,17 +79,6 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
     }
   }, [existingLab]);
 
-  if (isLoadingLab) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <FlaskConical className="w-12 h-12 text-primary animate-pulse" />
-          <p className="text-sm font-mono text-muted-foreground animate-pulse tracking-widest uppercase">Calibrating Lab Equipment...</p>
-        </div>
-      </div>
-    );
-  }
-
   const addMaterial = (material: any) => {
     const newItem = {
       id: `eq-${Date.now()}`,
@@ -244,11 +233,22 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
     }
   };
 
-  if (!isNew && isLoading) {
-    return <div className="flex items-center justify-center h-full">Loading workbench...</div>;
+  const selectedItem = equipment.find(e => e.id === selectedId);
+
+  if (isLoadingLab) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <FlaskConical className="w-12 h-12 text-primary animate-pulse" />
+          <p className="text-sm font-mono text-muted-foreground animate-pulse tracking-widest uppercase">Calibrating Lab Equipment...</p>
+        </div>
+      </div>
+    );
   }
 
-  const selectedItem = equipment.find(e => e.id === selectedId);
+  if (!isNew && isLoadingLab) {
+    return <div className="flex items-center justify-center h-full text-foreground">Loading workbench...</div>;
+  }
 
   return (
     <div className="h-[calc(100vh-theme(spacing.24))] flex flex-col font-sans">
