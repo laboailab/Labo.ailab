@@ -128,6 +128,36 @@ export async function setupAuth(app: Express) {
       );
     });
   });
+
+  app.get("/api/auth/guest", async (req, res) => {
+    const guestId = `guest-${Math.random().toString(36).substring(2, 15)}`;
+    const guestUser = {
+      id: guestId,
+      email: `${guestId}@example.com`,
+      firstName: "Guest",
+      lastName: "User",
+    };
+
+    try {
+      await authStorage.upsertUser(guestUser);
+
+      const passportUser = {
+        claims: { sub: guestId, email: guestUser.email, first_name: "Guest" },
+        expires_at: Math.floor(Date.now() / 1000) + 60 * 60 * 24, // 24 hours
+      };
+
+      req.login(passportUser, (err) => {
+        if (err) {
+          console.error("Guest login error:", err);
+          return res.status(500).send("Guest login failed");
+        }
+        res.redirect("/");
+      });
+    } catch (error) {
+      console.error("Guest user creation error:", error);
+      res.status(500).send("Failed to create guest session");
+    }
+  });
 }
 
 export const isAuthenticated: RequestHandler = async (req, res, next) => {

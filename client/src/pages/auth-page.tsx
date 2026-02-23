@@ -100,6 +100,14 @@ export default function AuthPage() {
             >
               Continue with Replit
             </Button>
+
+            <Button 
+              variant="ghost" 
+              className="w-full h-12 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+              onClick={() => window.location.href = "/api/auth/guest"}
+            >
+              Continue as Guest
+            </Button>
           </div>
 
           <p className="text-xs text-center text-muted-foreground">
