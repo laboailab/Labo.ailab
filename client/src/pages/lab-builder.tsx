@@ -16,8 +16,10 @@ import {
   TestTube,
   ChevronRight,
   AlertTriangle,
-  Info
+  Info,
+  FileText
 } from "lucide-react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { 
@@ -81,13 +83,13 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
 
   const addMaterial = (material: any) => {
     const newItem = {
-      id: `eq-${Date.now()}`,
+      id: `eq-${Date.now()}-${Math.random()}`,
       materialId: material.id,
       name: material.name,
       type: material.type,
       formula: material.formula,
-      x: 100 + (equipment.length * 20),
-      y: 100 + (equipment.length * 20),
+      x: 50 + (equipment.length * 100) % 400,
+      y: 50 + Math.floor(equipment.length / 4) * 100,
       properties: { 
         temperature: 25, 
         quantity: "10",
@@ -97,41 +99,10 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
     setEquipment([...equipment, newItem]);
   };
 
+  const [aiComment, setAiComment] = useState<string | null>(null);
+
   const updateEquipmentPosition = (id: string, x: number, y: number) => {
-    setEquipment(prev => {
-      const movedItem = prev.find(item => item.id === id);
-      if (!movedItem) return prev;
-
-      const otherItems = prev.filter(item => item.id !== id);
-      const collidingItem = otherItems.find(item => {
-        const dx = Math.abs(item.x - x);
-        const dy = Math.abs(item.y - y);
-        return dx < 60 && dy < 60; // Mixing threshold
-      });
-
-      if (collidingItem && movedItem.type === 'chemical' && collidingItem.type === 'chemical') {
-        const mixedItem = {
-          ...collidingItem,
-          name: `${collidingItem.name} + ${movedItem.name}`,
-          formula: `${collidingItem.formula} + ${movedItem.formula}`,
-          properties: {
-            ...collidingItem.properties,
-            quantity: (parseFloat(collidingItem.properties.quantity || "0") + parseFloat(movedItem.properties.quantity || "0")).toString()
-          },
-          isMixed: true,
-          components: [...(collidingItem.components || [collidingItem.name]), movedItem.name]
-        };
-        
-        toast({
-          title: "Materials Mixed",
-          description: `Combined ${movedItem.name} with ${collidingItem.name}. Ready for simulation.`,
-        });
-
-        return prev.filter(item => item.id !== id && item.id !== collidingItem.id).concat(mixedItem);
-      }
-
-      return prev.map(item => item.id === id ? { ...item, x, y } : item);
-    });
+    setEquipment(prev => prev.map(item => item.id === id ? { ...item, x, y } : item));
   };
 
   const updateEquipmentProperty = (id: string, key: string, value: string) => {
@@ -190,6 +161,7 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
 
     setIsSimulating(true);
     setSimulationResult(null);
+    setAiComment(null);
 
     try {
       const reactionParticipants = equipment.filter(e => e.type === 'chemical');
@@ -198,9 +170,10 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          materials: reactionParticipants.flatMap(e => 
-            e.isMixed ? e.components.map((name: string) => ({ name, quantity: "10mL" })) : [{ name: e.name, quantity: `${e.properties.quantity}${e.properties.unit}` }]
-          ),
+          materials: reactionParticipants.map(e => ({
+            name: e.name,
+            quantity: `${e.properties.quantity}${e.properties.unit}`
+          })),
           conditions: {
             temperature: "25C",
             containerState: "open"
@@ -213,6 +186,15 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
       const result = await res.json();
       setSimulationResult(result);
       
+      // Generate AI comment and follow-up
+      let comment = "";
+      if (result.reaction) {
+        comment = `You just created a ${result.reaction_type}! ${result.explanation} Based on this, can you explain what happened at the molecular level?`;
+      } else {
+        comment = "I noticed you combined these materials but no reaction occurred. They seem to be stable together. What do you think would happen if we added a catalyst?";
+      }
+      setAiComment(comment);
+
       if (result.safety_warnings?.length > 0) {
         result.safety_warnings.forEach((warn: string) => {
           toast({
@@ -377,6 +359,10 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
             <main className="flex-1 relative h-[calc(100%-3rem)]">
               {equipment.map((item) => {
                 const Icon = EQUIPMENT_ICONS[item.name.toLowerCase()] || FlaskConical;
+                const isAcidBase = simulationResult?.reaction_type?.toLowerCase().includes('acid-base');
+                const isPrecipitate = simulationResult?.visual?.toLowerCase().includes('precipitate') || simulationResult?.visual?.toLowerCase().includes('cloudy');
+                const isGas = simulationResult?.visual?.toLowerCase().includes('gas') || simulationResult?.visual?.toLowerCase().includes('bubble');
+                
                 return (
                   <Draggable
                     key={item.id}
@@ -391,11 +377,40 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                       )}
                     >
                       <div className={cn(
-                        "w-20 h-20 border rounded-2xl bg-white flex items-center justify-center relative shadow-sm transition-all",
+                        "w-20 h-20 border rounded-2xl bg-white flex items-center justify-center relative shadow-sm transition-all overflow-hidden",
                         selectedId === item.id && "border-primary ring-4 ring-primary/10",
                         item.isMixed && "bg-gradient-to-tr from-primary/5 to-white border-primary/30"
                       )}>
-                        <Icon className={cn("w-10 h-10 text-foreground", item.type === 'chemical' && "opacity-80")} />
+                        {/* Gas bubbles animation overlay */}
+                        {simulationResult && isGas && item.type === 'chemical' && (
+                          <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                            <motion.div 
+                              animate={{ y: [-10, -40], opacity: [0, 1, 0] }}
+                              transition={{ repeat: Infinity, duration: 2 }}
+                              className="w-2 h-2 rounded-full bg-white/50 absolute top-1/2 left-1/4"
+                            />
+                            <motion.div 
+                              animate={{ y: [-5, -35], opacity: [0, 1, 0] }}
+                              transition={{ repeat: Infinity, duration: 1.5, delay: 0.2 }}
+                              className="w-1.5 h-1.5 rounded-full bg-white/50 absolute top-1/2 left-1/2"
+                            />
+                            <motion.div 
+                              animate={{ y: [-15, -45], opacity: [0, 1, 0] }}
+                              transition={{ repeat: Infinity, duration: 2.5, delay: 0.5 }}
+                              className="w-2.5 h-2.5 rounded-full bg-white/50 absolute top-1/2 left-3/4"
+                            />
+                          </div>
+                        )}
+                        
+                        <Icon 
+                          className={cn(
+                            "w-10 h-10 text-foreground transition-all duration-1000 ease-in-out", 
+                            item.type === 'chemical' && "opacity-80",
+                            simulationResult && isAcidBase && item.type === 'chemical' && "text-green-500",
+                            simulationResult && isPrecipitate && item.type === 'chemical' && "text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] filter grayscale brightness-150 blur-[1px]",
+                            simulationResult && !isAcidBase && !isPrecipitate && simulationResult.reaction && item.type === 'chemical' && "text-primary"
+                          )} 
+                        />
                         {item.isMixed && (
                           <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-bold text-[9px]">
                             {item.components?.length}
@@ -421,60 +436,97 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
             </main>
           </div>
 
-          {simulationResult && (
-            <div className="h-56 bg-card border rounded-xl p-6 shadow-sm overflow-y-auto animate-in slide-in-from-bottom-4">
-              <div className="flex items-start gap-6">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Info className="w-6 h-6 text-primary" />
-                </div>
-                <div className="flex-1 space-y-4 text-left">
-                  <div className="flex items-center justify-between border-b pb-2">
-                    <h4 className="font-display font-bold text-lg uppercase tracking-tight">Report</h4>
-                    <span className={cn(
-                      "text-[10px] font-bold px-3 py-1 rounded-full border uppercase tracking-widest",
-                      simulationResult.reaction ? "bg-primary/20 text-primary border-primary/30" : "bg-muted text-muted-foreground"
-                    )}>
-                      {simulationResult.reaction ? simulationResult.reaction_type : "No Reaction"}
-                    </span>
+          <div className="flex gap-4 h-64 overflow-hidden">
+            <div className="flex-1 bg-card border rounded-xl p-6 shadow-sm overflow-y-auto animate-in slide-in-from-bottom-4 relative">
+              {simulationResult ? (
+                <div className="flex items-start gap-6">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <Info className="w-6 h-6 text-primary" />
                   </div>
-                  {!simulationResult.reaction && (
-                    <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest bg-primary/5 border rounded px-3 py-1 w-fit">
-                      <AlertTriangle className="w-4 h-4" />
-                      Stable Mixture
+                  <div className="flex-1 space-y-4 text-left">
+                    <div className="flex items-center justify-between border-b pb-2">
+                      <h4 className="font-display font-bold text-lg uppercase tracking-tight">Report</h4>
+                      <span className={cn(
+                        "text-[10px] font-bold px-3 py-1 rounded-full border uppercase tracking-widest",
+                        simulationResult.reaction ? "bg-primary/20 text-primary border-primary/30" : "bg-muted text-muted-foreground"
+                      )}>
+                        {simulationResult.reaction ? simulationResult.reaction_type : "No Reaction"}
+                      </span>
                     </div>
-                  )}
-                  <p className="text-sm font-medium leading-relaxed text-foreground">
-                    {simulationResult.explanation}
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t">
-                    <div>
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Visual Observations</div>
-                      <div className="text-xs font-medium leading-snug">{simulationResult.visual}</div>
-                    </div>
-                    <div className="space-y-4">
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">
-                        {simulationResult.reaction ? "Reaction Products" : "Substance Inventory"}
+                    {!simulationResult.reaction && (
+                      <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest bg-primary/5 border rounded px-3 py-1 w-fit">
+                        <AlertTriangle className="w-4 h-4" />
+                        Stable Mixture
                       </div>
-                      <div className="space-y-3">
-                        {simulationResult.products.map((product: any, idx: number) => (
-                          <div key={idx} className="border rounded-lg p-3 bg-background shadow-sm">
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="text-xs font-bold uppercase tracking-tight">{product.name}</span>
-                              <span className="text-[9px] font-mono font-bold bg-muted text-muted-foreground px-1 rounded">{product.formula}</span>
+                    )}
+                    <p className="text-sm font-medium leading-relaxed text-foreground">
+                      {simulationResult.explanation}
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t">
+                      <div>
+                        <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Visual Observations</div>
+                        <div className="text-xs font-medium leading-snug">{simulationResult.visual}</div>
+                      </div>
+                      <div className="space-y-4">
+                        <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">
+                          {simulationResult.reaction ? "Reaction Products" : "Substance Inventory"}
+                        </div>
+                        <div className="space-y-3">
+                          {simulationResult.products.map((product: any, idx: number) => (
+                            <div key={idx} className="border rounded-lg p-3 bg-background shadow-sm">
+                              <div className="flex justify-between items-center mb-2">
+                                <span className="text-xs font-bold uppercase tracking-tight">{product.name}</span>
+                                <span className="text-[9px] font-mono font-bold bg-muted text-muted-foreground px-1 rounded">{product.formula}</span>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 text-[9px] font-semibold uppercase tracking-tight">
+                                <span className="text-muted-foreground">State: <span className="text-foreground">{product.physical_state}</span></span>
+                                <span className="text-muted-foreground">Color: <span className="text-foreground">{product.color}</span></span>
+                              </div>
                             </div>
-                            <div className="grid grid-cols-2 gap-2 text-[9px] font-semibold uppercase tracking-tight">
-                              <span className="text-muted-foreground">State: <span className="text-foreground">{product.physical_state}</span></span>
-                              <span className="text-muted-foreground">Color: <span className="text-foreground">{product.color}</span></span>
-                            </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-center opacity-30">
+                  <FileText className="w-12 h-12 mb-2" />
+                  <p className="font-display font-bold text-lg uppercase tracking-widest">Awaiting Analysis</p>
+                  <p className="text-xs">Run simulation to generate experiment report</p>
+                </div>
+              )}
             </div>
-          )}
+
+            <div className="w-80 bg-primary/5 border border-primary/20 rounded-xl p-6 shadow-sm flex flex-col overflow-hidden">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                  <FlaskConical className="w-4 h-4 text-primary-foreground" />
+                </div>
+                <span className="font-display font-bold text-xs uppercase tracking-widest">LABO AI</span>
+              </div>
+              <div className="flex-1 overflow-y-auto space-y-4 pr-2 custom-scrollbar">
+                {aiComment ? (
+                  <motion.div 
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className="text-xs font-medium italic text-muted-foreground leading-relaxed"
+                  >
+                    "{aiComment}"
+                  </motion.div>
+                ) : (
+                  <p className="text-xs font-medium text-muted-foreground/60 leading-relaxed italic">
+                    I'm monitoring your experiment. Run a reaction and I'll analyze the results with you.
+                  </p>
+                )}
+              </div>
+              {aiComment && (
+                <Button variant="outline" size="sm" className="mt-4 text-[10px] uppercase font-bold h-8">
+                  Respond to AI
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
