@@ -102,7 +102,40 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
   const [aiComment, setAiComment] = useState<string | null>(null);
 
   const updateEquipmentPosition = (id: string, x: number, y: number) => {
-    setEquipment(prev => prev.map(item => item.id === id ? { ...item, x, y } : item));
+    setEquipment(prev => {
+      const movedItem = prev.find(item => item.id === id);
+      if (!movedItem) return prev;
+
+      const otherItems = prev.filter(item => item.id !== id);
+      const collidingItem = otherItems.find(item => {
+        const dx = Math.abs(item.x - x);
+        const dy = Math.abs(item.y - y);
+        return dx < 60 && dy < 60; // Mixing threshold
+      });
+
+      if (collidingItem && movedItem.type === 'chemical' && collidingItem.type === 'chemical') {
+        const mixedItem = {
+          ...collidingItem,
+          name: `${collidingItem.name} + ${movedItem.name}`,
+          formula: `${collidingItem.formula} + ${movedItem.formula}`,
+          properties: {
+            ...collidingItem.properties,
+            quantity: (parseFloat(collidingItem.properties.quantity || "0") + parseFloat(movedItem.properties.quantity || "0")).toString()
+          },
+          isMixed: true,
+          components: [...(collidingItem.components || [collidingItem.name]), movedItem.name]
+        };
+        
+        toast({
+          title: "Materials Mixed",
+          description: `Combined ${movedItem.name} with ${collidingItem.name}. Ready for simulation.`,
+        });
+
+        return prev.filter(item => item.id !== id && item.id !== collidingItem.id).concat(mixedItem);
+      }
+
+      return prev.map(item => item.id === id ? { ...item, x, y } : item);
+    });
   };
 
   const updateEquipmentProperty = (id: string, key: string, value: string) => {
@@ -170,10 +203,9 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          materials: reactionParticipants.map(e => ({
-            name: e.name,
-            quantity: `${e.properties.quantity}${e.properties.unit}`
-          })),
+          materials: reactionParticipants.flatMap(e => 
+            e.isMixed ? e.components.map((name: string) => ({ name, quantity: "10mL" })) : [{ name: e.name, quantity: `${e.properties.quantity}${e.properties.unit}` }]
+          ),
           conditions: {
             temperature: "25C",
             containerState: "open"
