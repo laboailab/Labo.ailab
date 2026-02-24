@@ -51,7 +51,7 @@ export default function Dashboard() {
             Dashboard
           </h1>
           <p className="text-muted-foreground font-sans text-sm mt-1">
-            System Status: Optimal // User: {user?.username}
+            System Status: Optimal // User: {user?.firstName}
           </p>
         </div>
         <div className="flex gap-2">

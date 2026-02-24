@@ -34,7 +34,7 @@ export function LayoutShell({ children }: LayoutShellProps) {
     <div className="flex flex-col h-full bg-card border-r border-border/50 text-foreground">
       <div className="p-6 border-b border-border/50">
         <h1 className="text-2xl font-display font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-          VIRTUAL<span className="text-primary">LAB</span>
+          LABO
         </h1>
         <p className="text-xs text-muted-foreground font-mono mt-1">RESEARCH PLATFORM v1.0</p>
       </div>
