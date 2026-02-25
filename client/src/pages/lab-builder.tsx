@@ -106,14 +106,24 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
       const movedItem = prev.find(item => item.id === id);
       if (!movedItem) return prev;
 
+      // Only chemicals can be mixed
+      if (movedItem.type !== 'chemical') {
+        return prev.map(item => item.id === id ? { ...item, x, y } : item);
+      }
+
       const otherItems = prev.filter(item => item.id !== id);
       const collidingItem = otherItems.find(item => {
+        if (item.type !== 'chemical') return false;
         const dx = Math.abs(item.x - x);
         const dy = Math.abs(item.y - y);
-        return dx < 60 && dy < 60; // Mixing threshold
+        return dx < 70 && dy < 70; // Slightly larger threshold for better UX
       });
 
-      if (collidingItem && movedItem.type === 'chemical' && collidingItem.type === 'chemical') {
+      if (collidingItem) {
+        // Flatten components to handle mixing mixed items correctly
+        const collidingComponents = collidingItem.isMixed ? collidingItem.components : [collidingItem.name];
+        const movedComponents = movedItem.isMixed ? movedItem.components : [movedItem.name];
+        
         const mixedItem = {
           ...collidingItem,
           name: `${collidingItem.name} + ${movedItem.name}`,
@@ -123,7 +133,7 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
             quantity: (parseFloat(collidingItem.properties.quantity || "0") + parseFloat(movedItem.properties.quantity || "0")).toString()
           },
           isMixed: true,
-          components: [...(collidingItem.components || [collidingItem.name]), movedItem.name]
+          components: [...collidingComponents, ...movedComponents]
         };
         
         toast({
@@ -390,7 +400,7 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
 
             <main className="flex-1 relative h-[calc(100%-3rem)]">
               {equipment.map((item) => {
-                const Icon = EQUIPMENT_ICONS[item.name.toLowerCase()] || FlaskConical;
+                const Icon = item.type === 'chemical' ? FlaskConical : (EQUIPMENT_ICONS[item.name.toLowerCase()] || FlaskConical);
                 const isAcidBase = simulationResult?.reaction_type?.toLowerCase().includes('acid-base');
                 const isPrecipitate = simulationResult?.visual?.toLowerCase().includes('precipitate') || simulationResult?.visual?.toLowerCase().includes('cloudy');
                 const isGas = simulationResult?.visual?.toLowerCase().includes('gas') || simulationResult?.visual?.toLowerCase().includes('bubble');
