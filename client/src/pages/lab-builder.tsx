@@ -231,12 +231,36 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
       // Replace reactant cards with separate product cards if a reaction occurred
       if (result.reaction && result.products?.length > 0) {
         const productItems = result.products.map((p: any, idx: number) => {
-          // Determine color based on product properties
-          let color = "bg-blue-100/30"; // Default colorless/clear
+          // Determine color based on product properties from reference list
+          let color = "bg-blue-100/30"; // Default colorless/clear (very light blue tint)
+          const name = p.name.toLowerCase();
+          const formula = p.formula;
           const visualStr = (p.color || "").toLowerCase();
           const stateStr = (p.physical_state || "").toLowerCase();
           
-          if (visualStr.includes('white') || visualStr.includes('cloudy')) color = "bg-white";
+          // Reference list matching
+          if (name.includes('water') || formula === 'H2O') color = "bg-blue-100/30";
+          else if (name.includes('sodium chloride') || formula === 'NaCl') color = "bg-slate-100";
+          else if (name.includes('potassium chloride') || formula === 'KCl') color = "bg-slate-100";
+          else if (name.includes('copper(ii) sulfate') || formula === 'CuSO4') color = "bg-blue-500";
+          else if (name.includes('copper(ii) hydroxide') || formula === 'Cu(OH)2') color = "bg-blue-300";
+          else if (name.includes('iron(iii) hydroxide') || formula === 'Fe(OH)3') color = "bg-orange-800";
+          else if (name.includes('iron(ii) sulfate') || formula === 'FeSO4') color = "bg-green-200";
+          else if (name.includes('potassium iodide') || formula === 'KI') color = "bg-blue-100/30";
+          else if (name.includes('silver chloride') || formula === 'AgCl') color = "bg-white";
+          else if (name.includes('silver nitrate') || formula === 'AgNO3') color = "bg-blue-100/30";
+          else if (name.includes('sodium carbonate') || formula === 'Na2CO3') color = "bg-white";
+          else if (name.includes('calcium carbonate') || formula === 'CaCO3') color = "bg-white";
+          else if (name.includes('iodine') || formula === 'I2') color = "bg-purple-900";
+          else if (name.includes('carbon dioxide') || formula === 'CO2') color = "bg-blue-100/10";
+          else if (name.includes('hydrogen') || formula === 'H2') color = "bg-blue-100/10";
+          else if (name.includes('ammonia') || formula === 'NH3') color = "bg-blue-100/30";
+          else if (name.includes('potassium permanganate') || formula === 'KMnO4') color = "bg-purple-600";
+          else if (name.includes('lead iodide') || formula === 'PbI2') color = "bg-yellow-400";
+          else if (name.includes('nickel sulfate') || formula === 'NiSO4') color = "bg-green-500";
+          else if (name.includes('manganese dioxide') || formula === 'MnO2') color = "bg-stone-800";
+          // Fallback to visual color strings if not in list
+          else if (visualStr.includes('white') || visualStr.includes('cloudy')) color = "bg-white";
           else if (visualStr.includes('yellow')) color = "bg-yellow-400";
           else if (visualStr.includes('green')) color = "bg-green-500";
           else if (visualStr.includes('blue')) color = "bg-blue-500";
@@ -255,7 +279,7 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
             },
             isProduct: true,
             productColor: color,
-            isGas: stateStr.includes('gas')
+            isGas: stateStr.includes('gas') || name.includes('dioxide') || formula === 'H2' || formula === 'CO2'
           };
         });
 

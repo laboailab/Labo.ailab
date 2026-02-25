@@ -1,0 +1,44 @@
+Here's the merged prompt covering everything:
+
+---
+
+"Please fix the following issues completely. Complete all before stopping and do not break any existing functionality:
+
+**1. Fix drag and drop completely:**
+When a chemical is dragged from the chemicals list onto the workbench it should appear as a moveable card with the flask icon and chemical name. The user should be able to freely drag and reposition it anywhere on the workbench grid. When one chemical card is dragged on top of another chemical card on the workbench they combine into one card showing both names and a count badge of 2. RESET clears all cards from the workbench.
+
+**2. Fix product cards after RUN:**
+When RUN is pressed replace the combined reactant card with separate individual product cards one per product. Each product card should be freely draggable. Each product card's flask should be filled with the actual real-world color of that product using this reference list:
+
+Water (H2O) — colorless, very light blue tint
+Sodium Chloride (NaCl) — colorless/white
+Potassium Chloride (KCl) — colorless/white
+Copper(II) Sulfate (CuSO4) — bright blue
+Copper(II) Hydroxide (Cu(OH)2) — pale blue precipitate
+Iron(III) Hydroxide (Fe(OH)3) — rusty orange/brown precipitate
+Iron(II) Sulfate (FeSO4) — pale green
+Potassium Iodide (KI) — colorless
+Silver Chloride (AgCl) — white precipitate
+Silver Nitrate (AgNO3) — colorless
+Sodium Carbonate (Na2CO3) — white
+Calcium Carbonate (CaCO3) — white precipitate
+Iodine (I2) — dark brown/purple
+Carbon Dioxide (CO2) — colorless, show small bubbles above flask
+Hydrogen gas (H2) — colorless, show bubbles
+Ammonia (NH3) — colorless
+Potassium Permanganate (KMnO4) — deep purple
+Lead Iodide (PbI2) — bright yellow precipitate
+Nickel Sulfate (NiSO4) — bright green
+Manganese Dioxide (MnO2) — dark brown/black
+
+For any product not in this list default to colorless light blue.
+
+**3. Product cards animation:**
+Product cards should appear with a smooth fade-in animation after RUN is pressed.
+
+**4. Keep these exactly as they are:**
+Safety Warning popup, REPORT panel, LABO AI panel, chemicals list, authentication, dashboard, and all other pages."
+
+---
+
+That's everything in one shot. Let it run fully before testing anything and share screenshots when done.
