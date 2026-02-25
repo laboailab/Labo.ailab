@@ -228,6 +228,44 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
       const result = await res.json();
       setSimulationResult(result);
       
+      // Replace reactant cards with separate product cards if a reaction occurred
+      if (result.reaction && result.products?.length > 0) {
+        const productItems = result.products.map((p: any, idx: number) => {
+          // Determine color based on product properties
+          let color = "bg-blue-100/30"; // Default colorless/clear
+          const visualStr = (p.color || "").toLowerCase();
+          const stateStr = (p.physical_state || "").toLowerCase();
+          
+          if (visualStr.includes('white') || visualStr.includes('cloudy')) color = "bg-white";
+          else if (visualStr.includes('yellow')) color = "bg-yellow-400";
+          else if (visualStr.includes('green')) color = "bg-green-500";
+          else if (visualStr.includes('blue')) color = "bg-blue-500";
+          else if (visualStr.includes('brown')) color = "bg-amber-900";
+          
+          return {
+            id: `prod-${Date.now()}-${idx}`,
+            name: `${p.name} (${p.formula})`,
+            type: 'chemical',
+            formula: p.formula,
+            x: 100 + (idx * 120),
+            y: 200,
+            properties: { 
+              quantity: "10",
+              unit: 'mL'
+            },
+            isProduct: true,
+            productColor: color,
+            isGas: stateStr.includes('gas')
+          };
+        });
+
+        // Keep apparatus, remove reactants
+        setEquipment(prev => [
+          ...prev.filter(item => item.type !== 'chemical'),
+          ...productItems
+        ]);
+      }
+
       // Generate AI comment and follow-up
       let comment = "";
       if (result.reaction) {
@@ -382,7 +420,11 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                   {isSimulating ? "Simulating..." : "Run"}
                 </Button>
                 <Button 
-                  onClick={() => setEquipment([])}
+                  onClick={() => {
+                    setEquipment([]);
+                    setSimulationResult(null);
+                    setAiComment(null);
+                  }}
                   variant="outline"
                   className="rounded-md border-primary/20 bg-transparent font-bold h-8 px-4 text-foreground hover:bg-primary/10 text-xs"
                 >
@@ -403,7 +445,7 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                 const Icon = item.type === 'chemical' ? FlaskConical : (EQUIPMENT_ICONS[item.name.toLowerCase()] || FlaskConical);
                 const isAcidBase = simulationResult?.reaction_type?.toLowerCase().includes('acid-base');
                 const isPrecipitate = simulationResult?.visual?.toLowerCase().includes('precipitate') || simulationResult?.visual?.toLowerCase().includes('cloudy');
-                const isGas = simulationResult?.visual?.toLowerCase().includes('gas') || simulationResult?.visual?.toLowerCase().includes('bubble');
+                const isGas = item.isGas || (simulationResult?.visual?.toLowerCase().includes('gas') || simulationResult?.visual?.toLowerCase().includes('bubble'));
                 
                 return (
                   <Draggable
@@ -411,20 +453,23 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                     position={{ x: item.x, y: item.y }}
                     onStop={(_, data) => updateEquipmentPosition(item.id, data.x, data.y)}
                   >
-                    <div 
+                    <motion.div 
+                      initial={item.isProduct ? { opacity: 0, scale: 0.8 } : false}
+                      animate={{ opacity: 1, scale: selectedId === item.id ? 1.1 : 1 }}
+                      transition={{ duration: 0.5 }}
                       onClick={(e) => { e.stopPropagation(); setSelectedId(item.id); }}
                       className={cn(
-                        "absolute p-4 cursor-move transition-all flex flex-col items-center gap-2 group z-10",
-                        selectedId === item.id ? "scale-110" : "hover:scale-105"
+                        "absolute p-4 cursor-move transition-all flex flex-col items-center gap-2 group z-10"
                       )}
                     >
                       <div className={cn(
                         "w-20 h-20 border rounded-2xl bg-white flex items-center justify-center relative shadow-sm transition-all overflow-hidden",
                         selectedId === item.id && "border-primary ring-4 ring-primary/10",
-                        item.isMixed && "bg-gradient-to-tr from-primary/5 to-white border-primary/30"
+                        item.isMixed && "bg-gradient-to-tr from-primary/5 to-white border-primary/30",
+                        item.isProduct && item.productColor
                       )}>
                         {/* Gas bubbles animation overlay */}
-                        {simulationResult && isGas && item.type === 'chemical' && (
+                        {isGas && item.type === 'chemical' && (
                           <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
                             <motion.div 
                               animate={{ y: [-10, -40], opacity: [0, 1, 0] }}
@@ -448,9 +493,10 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                           className={cn(
                             "w-10 h-10 text-foreground transition-all duration-1000 ease-in-out", 
                             item.type === 'chemical' && "opacity-80",
-                            simulationResult && isAcidBase && item.type === 'chemical' && "text-green-500",
-                            simulationResult && isPrecipitate && item.type === 'chemical' && "text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] filter grayscale brightness-150 blur-[1px]",
-                            simulationResult && !isAcidBase && !isPrecipitate && simulationResult.reaction && item.type === 'chemical' && "text-primary"
+                            !item.isProduct && simulationResult && isAcidBase && item.type === 'chemical' && "text-green-500",
+                            !item.isProduct && simulationResult && isPrecipitate && item.type === 'chemical' && "text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] filter grayscale brightness-150 blur-[1px]",
+                            !item.isProduct && simulationResult && !isAcidBase && !isPrecipitate && simulationResult.reaction && item.type === 'chemical' && "text-primary",
+                            item.isProduct && "text-foreground/60"
                           )} 
                         />
                         {item.isMixed && (
@@ -459,10 +505,13 @@ export default function LabBuilder({ params }: { params?: { id: string } }) {
                           </div>
                         )}
                       </div>
-                      <span className="text-[9px] font-bold uppercase tracking-wider bg-background/80 backdrop-blur-sm border rounded px-2 py-0.5">
+                      <span className={cn(
+                        "text-[9px] font-bold uppercase tracking-wider bg-background/80 backdrop-blur-sm border rounded px-2 py-0.5",
+                        item.isProduct && "border-primary/50 text-primary"
+                      )}>
                         {item.name}
                       </span>
-                    </div>
+                    </motion.div>
                   </Draggable>
                 );
               })}
